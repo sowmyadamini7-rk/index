@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friendship Form ♥</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffe6f0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px #999;
+    }
+
+    h1 {
+      text-align: center;
+      color: #e91e63;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    .radio-group {
+      margin-top: 8px;
+    }
+
+    .radio-group label {
+      display: inline-block;
+      margin: 5px 15px 5px 0;
+      font-weight: normal;
+    }
+
+    .radio-group input {
+      width: auto;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      background: #e91e63;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #c2185b;
+    }
+
+    #result {
+      margin-top: 25px;
+      padding: 15px;
+      background: #fff0f5;
+      border-radius: 8px;
+      display: none;
+    }
+
+    #savedResponses {
+      margin-top: 20px;
+    }
+
+    .view-btn {
+      background: #8e24aa;
+    }
+
+    .view-btn:hover {
+      background: #6a1b9a;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Friendship Form ♥</h1>
+
+    <form id="friendshipForm">
+      <label for="name">Name:</label>
+      <input
+        type="text"
+        id="name"
+        placeholder="Enter your name"
+        required
+      />
+
+      <label>Are you Sowmya's friend?</label>
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="friend" value="Yes" required />
+          Yes
+        </label>
+
+        <label>
+          <input type="radio" name="friend" value="No" />
+          No
+        </label>
+      </div>
+
+      <label for="years">Years of friendship:</label>
+      <input
+        type="number"
+        id="years"
+        min="0"
+        placeholder="Enter years of friendship"
+        required
+      />
+
+      <label>Gender:</label>
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="gender" value="Male" required />
+          Male
+        </label>
+
+        <label>
+          <input type="radio" name="gender" value="Female" />
+          Female
+        </label>
+
+        <label>
+          <input type="radio" name="gender" value="Other" />
+          Other
+        </label>
+      </div>
+
+      <label for="bond">Bond:</label>
+      <select id="bond" required>
+        <option value="">Select bond</option>
+        <option value="Best Friend">Best Friend</option>
+        <option value="Close Friend">Close Friend</option>
+        <option value="Good Friend">Good Friend</option>
+        <option value="Classmate">Classmate</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label>Do you miss me?</label>
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="miss" value="Yes" required />
+          Yes
+        </label>
+
+        <label>
+          <input type="radio" name="miss" value="No" />
+          No
+        </label>
+
+        <label>
+          <input type="radio" name="miss" value="Maybe" />
+          Maybe
+        </label>
+      </div>
+
+      <label for="message">Anything you want to share:</label>
+      <textarea
+        id="message"
+        rows="4"
+        placeholder="Write your message..."
+      ></textarea>
+
+      <button type="submit">Submit Form ♥</button>
+    </form>
+
+    <div id="result"></div>
+
+    <button type="button" class="view-btn" onclick="showResponses()">
+      View Saved Responses
+    </button>
+
+    <div id="savedResponses"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("friendshipForm");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const friendshipData = {
+        name: document.getElementById("name").value,
+        isFriend: document.querySelector('input[name="friend"]:checked').value,
+        years: document.getElementById("years").value,
+        gender: document.querySelector('input[name="gender"]:checked').value,
+        bond: document.getElementById("bond").value,
+        miss: document.querySelector('input[name="miss"]:checked').value,
+        message: document.getElementById("message").value,
+        submittedAt: new Date().toLocaleString()
+      };
+
+      // Get previous submissions
+      const savedData =
+        JSON.parse(localStorage.getItem("friendshipResponses")) || [];
+
+      // Add the new submission
+      savedData.push(friendshipData);
+
+      // Store all submissions
+      localStorage.setItem(
+        "friendshipResponses",
+        JSON.stringify(savedData)
+      );
+
+      result.style.display = "block";
+      result.innerHTML = `
+        <h3>Thank you, ${friendshipData.name}! ♥</h3>
+        <p>Your friendship response has been saved.</p>
+      `;
+
+      form.reset();
+    });
+
+    function showResponses() {
+      const responses =
+        JSON.parse(localStorage.getItem("friendshipResponses")) || [];
+
+      const output = document.getElementById("savedResponses");
+
+      if (responses.length === 0) {
+        output.innerHTML = "<p>No responses saved yet.</p>";
+        return;
+      }
+
+      output.innerHTML = responses.map((response, index) => `
+        <hr>
+        <h3>Response ${index + 1}</h3>
+        <p><strong>Name:</strong> ${response.name}</p>
+        <p><strong>Friend:</strong> ${response.isFriend}</p>
+        <p><strong>Years:</strong> ${response.years}</p>
+        <p><strong>Gender:</strong> ${response.gender}</p>
+        <p><strong>Bond:</strong> ${response.bond}</p>
+        <p><strong>Miss me:</strong> ${response.miss}</p>
+        <p><strong>Message:</strong> ${response.message}</p>
+        <p><strong>Submitted:</strong> ${response.submittedAt}</p>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
